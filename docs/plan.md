@@ -61,12 +61,19 @@ GUI với file 1.000.000 dòng (offscreen 1180×900): nạp CSV 272 ms, chạy c
 
 ## 3. Việc còn lại
 
-1. Review + merge PR #40 (GUI bỏ giới hạn 10.000 dòng, Gantt có thanh kéo ngang).
-2. Báo cáo cuối. Video demo đã có trong README; quay lại nếu muốn thể hiện thanh kéo Gantt.
+Không còn hạng mục bắt buộc. Đã hoàn tất:
+
+1. ~~Review + merge PR #40~~ — PR #40 đã merge (`e5e5f83`, GUI bỏ giới hạn 10.000 dòng,
+   Gantt có thanh kéo ngang).
+2. ~~Báo cáo cuối~~ — đã hoàn thành: [`report/report.md`](../report/report.md) và
+   [`report/full_project_report.md`](../report/full_project_report.md) (kèm PDF).
 
 Đã xử lý trong cùng PR #40: `src/benchmark_main.cpp` không còn đường dẫn mặc định sai
 (in usage khi thiếu tham số), và `tests/unit/non-preemptive/np_edge_test.cpp` (N13–N18,
 6 case / 226 assertion) đã được commit.
+
+Tùy chọn (không bắt buộc): kiểm tra thủ công GUI U04/U10/U11 trên máy có màn hình và
+quay video demo — xem [GUI.md](GUI.md) §8.
 
 ## 4. Điều kiện nghiệm thu
 

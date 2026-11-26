@@ -7,7 +7,19 @@
 
 **Repository:** https://github.com/Hhanguu/PriorityScheduling  
 **Topic Code:** OS_SCH_03  
-**Date:** November 11, 2026
+**Date:** November 26, 2026
+
+---
+
+## Highlights at a Glance
+
+| | Result |
+|---|---|
+| Correctness | **99 automated test cases / 112,740 assertions**, `ctest` **3/3 suites pass** |
+| Performance (NP) | 1,000,000 processes in **242 ms**, 2,000,000 in **577 ms** — both under target |
+| Performance (P) | 1,000,000 processes in **572 ms** (event-based, ~11,500× faster than the old tick-by-tick version) |
+| Scalability | Qt6 GUI displays a **1,000,000-row** result set with a virtual table + scrollable Gantt |
+| Deliverables | Two schedulers, CSV I/O, GUI, benchmark tools, full documentation, reproducible tests |
 
 ---
 
@@ -46,13 +58,13 @@ This project implements and compares two variants of priority scheduling:
 
 ### 1.3 Team
 
-| # | Full Name | Student ID | Responsibility |
-|---|-----------|------------|----------------|
-| 1 | Hưng (Leader) | — | Architecture, CMake, integration tests, benchmark, GUI review |
-| 2 | Kiệt NP | — | NonPreemptiveScheduler, N01–N18 unit tests |
-| 3 | Vĩ P | — | PreemptiveScheduler, P01–P18 unit tests |
-| 4 | Minh Hưng GUI | — | MainWindow, GanttChart, ProcessTableModel, GUI tests |
-| 5 | Lan CSV | — | CsvHandler, C01–C25 unit tests |
+| # | Full Name | Responsibility |
+|---|-----------|----------------|
+| 1 | Võ Nguyễn Minh Hưng (Leader) | Architecture, CMake, integration tests, benchmark, GUI review |
+| 2 | Huỳnh Tuấn Kiệt (NP) | NonPreemptiveScheduler, N01–N18 unit tests |
+| 3 | Nguyễn Trường Vĩ (P) | PreemptiveScheduler, P01–P18 unit tests |
+| 4 | Lê Đình Minh Hưng (GUI) | MainWindow, GanttChart, ProcessTableModel, GUI tests |
+| 5 | Nguyễn Kim Hoàng Lan (CSV) | CsvHandler, C01–C25 unit tests |
 
 ---
 
@@ -109,7 +121,7 @@ When multiple processes share the same priority: **lower arrival time wins**. Wh
 
 | Challenge | Solution |
 |-----------|----------|
-| Non-preemptive O(n²) with naive list scan | Min-heap + FIFO per priority level → O(n log n) |
+| Non-preemptive O(n²) with naive list scan | Ordered priority map + intrusive FIFO per level → O(n log n + n log k) |
 | Preemptive tick-by-tick simulation is O(n × T) | Event-based simulation, jump to next event → O(n log n) |
 | GUI table with 1,000,000 rows freezes | Virtual `QTableView` + `ProcessTableModel` (only render visible rows) |
 | Gantt chart unreadable with many segments | `QScrollArea` + minimum 24 px per segment |
@@ -201,7 +213,7 @@ All time fields use `long long` to support arrival times up to 10¹².
 ```
 function schedule(processes):
     sort indices by (AT, inputIndex)
-    ready = min-heap ordered by (priority, AT, inputIndex)
+    ready = ordered priority map, FIFO per level (keyed by priority)
     time = 0
 
     while uncompleted processes remain:
@@ -359,7 +371,7 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 | C15 | Multiple errors in one file → all errors reported |
 | C22 | 500-process file → all loaded correctly |
 
-**GUI (U01–U16):**
+**GUI** — the automated suite runs **10 cases** that cover the spec IDs **U01–U16** (and the manual checklist B01–B06):
 
 | ID | Description |
 |----|-------------|
@@ -393,7 +405,7 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 |------|-------|
 | Machine | Intel Core i7-1185G7 @ 3.00 GHz (developer's Windows machine) |
 | Verification machine | Intel Core i5-11400F, 15 GiB RAM, Ubuntu 24.04 |
-| Compiler | GNU C++ 16.2.0 / GCC 13.3.0 |
+| Compiler | Developer machine: MinGW-w64 GCC 16.2.0 (MSYS2 UCRT64) · Verification machine: GCC 13.3.0 (Ubuntu 24.04) |
 | Build type | Release (`-O2 -DNDEBUG`) |
 | Measurement | `std::chrono::steady_clock`, scheduler only (excludes CSV I/O) |
 
@@ -407,7 +419,7 @@ Measured with `benchmark_np <file> 5` (5 runs, mean and median reported).
 | 1,000,000 | 242 | 243 | 106 |
 | 2,000,000 | 577 | 578 | 255 |
 
-**Optimization applied:** replaced naive list scan (O(n²)) with min-heap + FIFO-per-priority-level (O(n log n + n log k)). Speedup on 1M processes: ~3.4× (1,180 ms → 353 ms on developer machine; 242 ms on verification machine).
+**Optimization applied:** replaced the naive list scan (O(n²)) with an ordered priority map + intrusive FIFO per priority level (O(n log n + n log k)). Speedup on 1M processes: ~3.4× (1,180 ms → 353 ms on developer machine; 242 ms on verification machine).
 
 Targets set in `docs/NonPreemptive.md`: **NP 1M < 400 ms, 2M < 1,000 ms** — both met.
 
@@ -452,22 +464,25 @@ Input (`input/sample.csv`):
 | 1 | 0 | 5 | 3 |
 | 2 | 1 | 3 | 2 |
 | 3 | 2 | 8 | 1 |
-| 4 | 3 | 2 | 4 |
-| 5 | 4 | 4 | 5 |
-| 6 | 5 | 1 | 1 |
-| 7 | 6 | 3 | 3 |
-| 8 | 7 | 2 | 2 |
-| 9 | 8 | 5 | 1 |
-| 10 | 9 | 2 | 4 |
+| 4 | 4 | 2 | 2 |
+| 5 | 6 | 4 | 4 |
+| 6 | 9 | 1 | 1 |
+| 7 | 12 | 3 | 3 |
+| 8 | 15 | 2 | 2 |
+| 9 | 18 | 5 | 5 |
+| 10 | 21 | 2 | 1 |
 
-**Non-preemptive Gantt:**  
+**Non-preemptive Gantt** (10 segments):  
 `P1[0–5] → P3[5–13] → P6[13–14] → P2[14–17] → P4[17–19] → P8[19–21] → P10[21–23] → P7[23–26] → P5[26–30] → P9[30–35]`
+
+**Preemptive Gantt** (12 segments — note the extra preemption slices for P2, P4, P8, P1):  
+`P1[0–1] → P2[1–2] → P3[2–10] → P6[10–11] → P2[11–13] → P4[13–15] → P8[15–17] → P1[17–21] → P10[21–23] → P7[23–26] → P5[26–30] → P9[30–35]`
 
 | Metric | NP | P |
 |--------|----|---|
 | Avg Waiting Time | 8.00 | 7.80 |
 | Avg Turnaround Time | 11.50 | 11.30 |
-| Avg Response Time | 8.00 | 4.70 |
+| Avg Response Time | 8.00 | **5.30** |
 
 **Observation:** Preemptive scheduling achieves lower average waiting and response time because high-priority processes that arrive late immediately preempt lower-priority ones. However, it generates more Gantt segments and is slightly slower to compute due to additional heap operations.
 
@@ -496,7 +511,7 @@ This project successfully implements and compares Non-preemptive and Preemptive 
 
 1. **Correctness** is validated by 99 test cases and 112,740 assertions across unit, integration, and GUI test suites. All 3 ctest suites pass on both Debug and Release builds.
 
-2. **Performance** meets the stated targets: NP handles 1,000,000 processes in 242 ms and 2,000,000 in 577 ms; P handles 1,000,000 in 572 ms. Both achieve O(n log n) behavior through min-heap + event-based design.
+2. **Performance** meets the stated targets: NP handles 1,000,000 processes in 242 ms and 2,000,000 in 577 ms; P handles 1,000,000 in 572 ms. Both achieve O(n log n) behavior through an ordered ready queue (priority map for NP, min-heap for P) plus event-based simulation.
 
 3. **Usability** is addressed by the Qt6 GUI: virtual table display for unlimited row counts, horizontal Gantt scroll, one-click export of 5 CSV files, and clear error messages for invalid input.
 
@@ -514,7 +529,7 @@ This project successfully implements and compares Non-preemptive and Preemptive 
 | 2 | CSV module | `CsvHandler`, CSV validation + unit tests (C01–C25) | Done |
 | 3 | Non-preemptive Priority | `NonPreemptiveScheduler` + tests (N01–N18) | Done |
 | 4 | Preemptive Priority | `PreemptiveScheduler` + tests (P01–P18) | Done |
-| 5 | GUI skeleton + integration | `MainWindow`, `GanttChart`, GUI wiring + tests (U01–U13) | Done |
+| 5 | GUI skeleton + integration | `MainWindow`, `GanttChart`, GUI wiring + tests (spec U01–U16) | Done |
 | 6 | GUI scalability | Virtual `QTableView` model for very large datasets + horizontal-scroll Gantt | Done (merge PR #40) |
 | 7 | Benchmark + report data | `benchmark_runner`, `benchmark_np`, `generate_perf`, performance logs | Done |
 | 8 | Verification + final docs | `ctest` suites, final report + demo reference | Code ready; report finalized |
@@ -529,11 +544,11 @@ This project successfully implements and compares Non-preemptive and Preemptive 
 
 | Member | Module | Deliverables |
 |--------|--------|-------------|
-| Hưng (Leader) | Architecture, build, integration | `CMakeLists.txt`, `docs/api.md`, `docs/conventions.md`, integration tests (I01–I10), benchmark tools (`benchmark_np`, `generate_perf`), `report/non-preemptive-optimization.md` |
-| Kiệt NP | Non-preemptive scheduler | `src/core/NonPreemptiveScheduler.{h,cpp}`, unit tests N01–N18 (`np_regression_test.cpp`, `np_edge_test.cpp`) |
-| Vĩ P | Preemptive scheduler | `src/core/PreemptiveScheduler.{h,cpp}`, unit tests P01–P18 (`preemptive_test.cpp`) |
-| Minh Hưng GUI | Qt GUI | `src/ui/MainWindow.{h,cpp}`, `src/ui/GanttChart.{h,cpp}`, `src/ui/ProcessTableModel.{h,cpp}`, GUI tests U01–U16 (`gui_test.cpp`) |
-| Lan CSV | CSV I/O | `src/io/CsvHandler.{h,cpp}`, unit tests C01–C25 (`csv_handler_test.cpp`) |
+| Võ Nguyễn Minh Hưng (Leader) | Architecture, build, integration | `CMakeLists.txt`, `docs/api.md`, `docs/conventions.md`, integration tests (I01–I10), benchmark tools (`benchmark_np`, `generate_perf`), `report/non-preemptive-optimization.md` |
+| Huỳnh Tuấn Kiệt (NP) | Non-preemptive scheduler | `src/core/NonPreemptiveScheduler.{h,cpp}`, unit tests N01–N18 (`np_regression_test.cpp`, `np_edge_test.cpp`) |
+| Nguyễn Trường Vĩ (P) | Preemptive scheduler | `src/core/PreemptiveScheduler.{h,cpp}`, unit tests P01–P18 (`preemptive_test.cpp`) |
+| Lê Đình Minh Hưng (GUI) | Qt GUI | `src/ui/MainWindow.{h,cpp}`, `src/ui/GanttChart.{h,cpp}`, `src/ui/ProcessTableModel.{h,cpp}`, GUI tests U01–U16 (`gui_test.cpp`) |
+| Nguyễn Kim Hoàng Lan (CSV) | CSV I/O | `src/io/CsvHandler.{h,cpp}`, unit tests C01–C25 (`csv_handler_test.cpp`) |
 
 ---
 

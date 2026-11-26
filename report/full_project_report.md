@@ -9,6 +9,17 @@
 
 ---
 
+## Tóm tắt nhanh
+
+| Hạng mục | Kết quả |
+|---|---|
+| Đúng đắn | **99 test case / 112.740 assertion**, `ctest` **3/3 bộ pass** |
+| NP | 1.000.000 tiến trình trong **242 ms**, 2.000.000 trong **577 ms** |
+| P | 1.000.000 tiến trình trong **572 ms** (event-based, nhanh ~11.500× so với bản tick-by-tick cũ) |
+| GUI | Hiển thị được **1.000.000 dòng** nhờ virtual table + Gantt cuộn ngang |
+
+---
+
 ## 1) Mục tiêu dự án
 
 Dự án xây dựng chương trình C++/Qt6 mô phỏng và trực quan hóa **Priority Scheduling** với hai biến thể trên **cùng một tập dữ liệu CSV**:
@@ -85,7 +96,7 @@ Quy tắc phụ thuộc:
 Tư tưởng:
 
 - Sắp xếp index theo `(arrival, inputIndex)`.
-- Duy trì hàng đợi sẵn sàng theo priority bằng cấu trúc heap/min-heap (kèm tie-break để giữ đúng thứ tự input).
+- Hàng đợi sẵn sàng dùng `std::map` theo priority (lấy priority nhỏ nhất trong `O(log k)`) kết hợp FIFO nội bộ mỗi mức ưu tiên; vì arrival đã được sắp trước nên trong cùng priority chỉ cần FIFO để giữ đúng thứ tự input.
 - Khi CPU rảnh: nếu ready queue rỗng thì chèn đoạn **IDLE** đến arrival kế tiếp.
 
 ### 4.2 Preemptive Priority (P)
@@ -146,8 +157,21 @@ Máy đo (offscreen, 1180×900):
 
 ## 7) Kết quả & nhận xét
 
+### 7.1) Lần chạy mẫu 10 tiến trình (`input/sample.csv`)
+
+| Chỉ số trung bình | NP | P |
+|---|---:|---:|
+| WT | 8.00 | 7.80 |
+| TAT | 11.50 | 11.30 |
+| RT | 8.00 | **5.30** |
+
+Gantt NP (10 đoạn): P1[0–5] → P3[5–13] → P6[13–14] → P2[14–17] → P4[17–19] → P8[19–21] → P10[21–23] → P7[23–26] → P5[26–30] → P9[30–35]
+Gantt P (12 đoạn): P1[0–1] → P2[1–2] → P3[2–10] → P6[10–11] → P2[11–13] → P4[13–15] → P8[15–17] → P1[17–21] → P10[21–23] → P7[23–26] → P5[26–30] → P9[30–35]
+
+### 7.2) Nhận xét
+
 - Preemptive cho RT/WT trung bình thường tốt hơn nhờ giành CPU khi có tiến trình ưu tiên cao hơn đến.
-- Số segment Gantt có thể tăng do preemption.
+- Số segment Gantt có thể tăng do preemption (10 → 12 ở ví dụ trên).
 - GUI xử lý dữ liệu lớn tốt nhờ virtual table và Gantt vẽ theo vùng nhìn.
 
 ---
@@ -167,11 +191,11 @@ Dự án hoàn thành yêu cầu so sánh **Non-preemptive vs Preemptive Priorit
 
 | Thành viên | Phần việc chính |
 |---|---|
-| Hưng (Leader) | Kiến trúc, tích hợp, QA, benchmark, tài liệu |
-| Kiệt (NP) | Non-preemptive scheduler + unit tests |
-| Vĩ (P) | Preemptive scheduler + unit tests |
-| Minh Hưng (GUI) | MainWindow/Gantt/virtual table + gui tests |
-| Lan (CSV) | CsvHandler + validate + integration IO |
+| Võ Nguyễn Minh Hưng (Leader) | Kiến trúc, tích hợp, QA, benchmark, tài liệu |
+| Huỳnh Tuấn Kiệt (NP) | Non-preemptive scheduler + unit tests |
+| Nguyễn Trường Vĩ (P) | Preemptive scheduler + unit tests |
+| Lê Đình Minh Hưng (GUI) | MainWindow/Gantt/virtual table + gui tests |
+| Nguyễn Kim Hoàng Lan (CSV) | CsvHandler + validate + integration IO |
 
 ---
 

@@ -26,3 +26,6 @@ Thumbs.db
 # Generated data
 samples/perf_*.csv
 input/perf_*.csv
+
+# Generated report HTML (PDF is committed; HTML is an intermediate artifact)
+report/*.html

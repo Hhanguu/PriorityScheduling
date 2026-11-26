@@ -10,9 +10,13 @@ Chương trình đọc danh sách tiến trình từ **CSV**, kiểm tra hợp l
 thời gian (CT, TAT, WT, RT), hiển thị bảng kết quả và **Gantt Chart trên màn hình**,
 xuất kết quả ra **CSV**. Giao diện desktop viết bằng **Qt6 Widgets** (không phải console / Web App).
 
-> Trạng thái: core CSV, Non-preemptive, Preemptive, GUI, integration test và benchmark đã
-> xong. `ctest` chạy 3 bộ (79 + 10 + 10 case) và pass toàn bộ; GUI hiển thị đủ file
-> 1.000.000 dòng. Việc còn lại: báo cáo cuối — xem [docs/plan.md](docs/plan.md).
+> Trạng thái: **hoàn thành**. Core CSV, Non-preemptive, Preemptive, GUI, integration test
+> và benchmark đều xong. `ctest` chạy 3 bộ (79 + 10 + 10 case) và pass toàn bộ; GUI hiển
+> thị đủ file 1.000.000 dòng. Báo cáo cuối ở [`report/report.md`](report/report.md)
+> (PDF: [`report/report.pdf`](report/report.pdf)) và
+> [`report/full_project_report.md`](report/full_project_report.md).
+> Giải thích trực quan thuật toán: [`docs/interactive_priority_scheduling.html`](docs/interactive_priority_scheduling.html).
+> CSV lỗi để thử phần báo lỗi của GUI nằm trong [`input/bad_*.csv`](input).
 
 ## Công nghệ
 

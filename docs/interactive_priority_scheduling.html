@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mô Phỏng Trực Quan Thuật Toán Priority Scheduling (OS_SCH_03)</title>
+  <style>
+    :root {
+      --bg: #fcfbf9;
+      --surface: #ffffff;
+      --surface-2: #f4f3ee;
+      --border: #e6e4dc;
+      --border-dark: #d2cfc4;
+      --text: #1f2022;
+      --text-muted: #686762;
+      --text-faint: #98968f;
+      --accent-p: #d9480f; /* Coral / Preemptive */
+      --accent-p-bg: #fff4e6;
+      --accent-np: #1971c2; /* Blue / Non-preemptive */
+      --accent-np-bg: #e7f5ff;
+      --accent-green: #2b8a3e;
+      --accent-amber: #e67700;
+      --idle-bg: #868e96;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      padding: 24px 20px 80px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Header & Badges */
+    header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .badge.primary { background: #e7f5ff; color: #1971c2; border-color: #a5d8ff; }
+    .badge.danger { background: #fff5f5; color: #e03131; border-color: #ffc9c9; }
+    .badge.success { background: #ebfbee; color: #2f9e44; border-color: #b2f2bb; }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 980px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Concept Grid */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .concept-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      border-left: 4px solid var(--border-dark);
+    }
+
+    .concept-box.p { border-left-color: var(--accent-p); }
+    .concept-box.np { border-left-color: var(--accent-np); }
+    .concept-box.formula { border-left-color: var(--accent-green); }
+
+    .concept-box h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .concept-box p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .concept-box code {
+      font-family: var(--font-mono);
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    /* Mode Tabs */
+    .tab-bar {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .tab-btn.p.active { color: var(--accent-p); }
+    .tab-btn.np.active { color: var(--accent-np); }
+
+    /* Interactive Simulation Layout */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 920px) {
+      .sim-layout { grid-template-columns: 1fr; }
+    }
+
+    /* CPU Stage & Controls */
+    .cpu-stage {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .clock-display {
+      text-align: center;
+      padding: 12px;
+      background: var(--surface);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .clock-num {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text);
+      line-height: 1;
+      margin-top: 4px;
+    }
+
+    .cpu-box {
+      background: var(--surface);
+      border: 2px dashed var(--border-dark);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.2s ease;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cpu-box.busy {
+      border-style: solid;
+      border-color: var(--accent-p);
+      background: #fffbf8;
+    }
+    .cpu-box.idle {
+      border-color: var(--idle-bg);
+      background: #f8f9fa;
+    }
+
+    .cpu-pid {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .cpu-detail {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .queue-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .queue-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .queue-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .chip-pri {
+      display: inline-block;
+      padding: 2px 6px;
+      background: #e7f5ff;
+      color: #1971c2;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .chip-pri.pri-1 { background: #ffe3e3; color: #c92a2a; }
+    .chip-pri.pri-2 { background: #ffec99; color: #d9480f; }
+    .chip-pri.pri-3 { background: #d0ebff; color: #1864ab; }
+    .chip-pri.pri-4 { background: #e9ecef; color: #495057; }
+    .chip-pri.pri-5 { background: #f1f3f5; color: #868e96; }
+
+    /* Controls Panel */
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border-dark);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: #b8b5aa;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn.primary {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .btn.primary:hover {
+      background: #34363a;
+    }
+
+    .speed-select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-dark);
+      background: var(--surface);
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    /* Explanation commentary */
+    .commentary-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent-p);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 16px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+    }
+    .commentary-box.np {
+      border-left-color: var(--accent-np);
+    }
+    .commentary-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Gantt Chart SVG container */
+    .gantt-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .gantt-svg {
+      display: block;
+      min-width: 860px;
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #faf9f5; }
+    tr.active-row td { background: #fff4e6; font-weight: 700; }
+
+    /* Summary KPI Stats */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 680px) {
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      font-family: var(--font-mono);
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Experiment section */
+    .experiment-panel {
+      background: #fdfdfc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .input-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input-group select, .input-group input {
+      padding: 7px 12px;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      font-size: 13.5px;
+      background: var(--surface);
+      font-family: var(--font-mono);
+    }
+
+    /* Logic Diagram SVG */
+    .diagram-container {
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .diff-badge {
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .diff-badge.better { background: #d3f9d8; color: #2b8a3e; }
+    .diff-badge.worse { background: #ffe3e3; color: #c92a2a; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="badge-row">
+      <span class="badge primary">Đề tài OS_SCH_03</span>
+      <span class="badge">CPU Scheduling</span>
+      <span class="badge success">Dataset: sample_20.csv</span>
+      <span class="badge">Event-Driven Min-Heap</span>
+      <span class="badge danger">Tiếm quyền vs Không tiếm quyền</span>
+    </div>
+    <h1>Mô Phỏng Trực Quan Thuật Toán Priority Scheduling</h1>
+    <p class="lead">
+      Trang tương tác tự chứa (offline) giải thích cặn kẽ cơ chế vận hành của hai thuật toán lập lịch CPU theo độ ưu tiên:
+      <strong>Preemptive</strong> (có tiếm quyền) và <strong>Non-preemptive</strong> (không tiếm quyền) trên tập 20 tiến trình thực tế.
+    </p>
+  </header>
+
+  <!-- Key Concepts -->
+  <div class="concept-grid">
+    <div class="concept-box np">
+      <h3>1. Non-Preemptive (Không tiếm quyền)</h3>
+      <p>
+        Khi tiến trình được cấp phát CPU, nó sẽ <strong>chạy liên tục cho đến khi hoàn thành toàn bộ Burst Time</strong>.
+        Tiến trình mới đến dù có độ ưu tiên cao hơn cũng phải đứng chờ ở Ready Queue.
+      </p>
+    </div>
+    <div class="concept-box p">
+      <h3>2. Preemptive (Có tiếm quyền)</h3>
+      <p>
+        Khi tiến trình mới đến có độ ưu tiên <strong>cao hơn</strong> (số <code>priority</code> nhỏ hơn) tiến trình đang thực thi,
+        tiến trình hiện tại <strong>bị ngắt ngay lập tức</strong> và nhường CPU cho tiến trình mới.
+      </p>
+    </div>
+    <div class="concept-box formula">
+      <h3>3. Quy ước & Công thức chuẩn</h3>
+      <p>
+        • Quy tắc: Số Priority nhỏ hơn = Ưu tiên cao hơn.<br>
+        • Hòa điểm: Xét <code>arrivalTime</code> nhỏ hơn &rarr; thứ tự dòng ban đầu.<br>
+        • <code>TAT = CT - AT</code> | <code>WT = TAT - BT</code> | <code>RT = ST - AT</code>
+      </p>
+    </div>
+  </div>
+
+  <!-- Interactive Simulation Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Trình Mô Phỏng Từng Bước (Step-by-Step Trace)
+      </div>
+      <div class="tab-bar">
+        <button id="tab-p" class="tab-btn p active" onclick="setMode('P')">
+          ⚡ Preemptive (Tiếm quyền)
+        </button>
+        <button id="tab-np" class="tab-btn np" onclick="setMode('NP')">
+          🛡️ Non-Preemptive (Không tiếm quyền)
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- Playback Controls -->
+      <div class="control-row">
+        <button class="btn" onclick="simFirst()">⏮ Đầu tiên</button>
+        <button class="btn" onclick="simPrev()">◀ Lùi 1 bước</button>
+        <button id="btn-play" class="btn primary" onclick="simTogglePlay()">▶ Chạy tự động</button>
+        <button class="btn" onclick="simNext()">Tiến 1 bước ▶</button>
+        <button class="btn" onclick="simLast()">⏭ Cuối cùng</button>
+        <button class="btn" onclick="simReset()">↺ Đặt lại</button>
+
+        <span style="margin-left: 8px; font-size: 13px; color: var(--text-muted);">Tốc độ:</span>
+        <select id="speed-select" class="speed-select" onchange="changeSpeed(this.value)">
+          <option value="1500">0.7x (Chậm)</option>
+          <option value="900" selected>1.0x (Chuẩn)</option>
+          <option value="500">1.8x (Nhanh)</option>
+        </select>
+        
+        <span id="step-counter" style="margin-left: auto; font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);">
+          Bước: 0 / 0
+        </span>
+      </div>
+
+      <!-- Commentary Box -->
+      <div id="commentary-box" class="commentary-box">
+        <div id="commentary-text" class="commentary-text">
+          Đang khởi tạo trình mô phỏng...
+        </div>
+      </div>
+
+      <!-- Simulation Layout -->
+      <div class="sim-layout">
+        <!-- Left: CPU State & Queue -->
+        <div class="cpu-stage">
+          <div class="clock-display">
+            <span style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-muted); letter-spacing: 0.05em;">Thời Gian Hiện Tại (Current Time)</span>
+            <div id="clock-num" class="clock-num">t = 0</div>
+          </div>
+
+          <div id="cpu-box" class="cpu-box idle">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">CPU CORE</span>
+            <div id="cpu-pid" class="cpu-pid">IDLE</div>
+            <div id="cpu-detail" class="cpu-detail">Không có tiến trình chạy</div>
+          </div>
+
+          <div>
+            <div class="queue-title">
+              <span>Hàng Đợi Sẵn Sàng (Min-Heap)</span>
+              <span id="queue-count" style="font-family: var(--font-mono);">0 tiến trình</span>
+            </div>
+            <div id="queue-items" class="queue-items">
+              <span style="color: var(--text-faint); font-size: 12px; font-style: italic;">Hàng đợi đang rỗng...</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="queue-title">
+              <span>Sắp Đến (Upcoming Arrivals)</span>
+              <span id="upcoming-count" style="font-family: var(--font-mono);">0 tiến trình</span>
+            </div>
+            <div id="upcoming-items" class="queue-items" style="max-height: 140px;"></div>
+          </div>
+        </div>
+
+        <!-- Right: Dynamic Gantt & Mini Table -->
+        <div>
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text);">
+            Biểu Đồ Gantt Tương Tác Theo Mốc Thời Gian (0 &rarr; 80):
+          </div>
+          <div class="gantt-wrapper">
+            <svg id="gantt-svg" class="gantt-svg" height="85" viewBox="0 0 860 85"></svg>
+          </div>
+
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text);">
+            Bảng Trạng Thái Tiến Trình Hoàn Thành:
+          </div>
+          <div class="table-container" style="max-height: 250px;">
+            <table id="sim-procs-table">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>Arrival (AT)</th>
+                  <th>Burst (BT)</th>
+                  <th>Priority</th>
+                  <th>Completion (CT)</th>
+                  <th>Turnaround (TAT)</th>
+                  <th>Waiting (WT)</th>
+                  <th>Response (RT)</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="sim-procs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Comparison & Overall Metrics -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        So Sánh Toàn Diện Trên Dữ Liệu Gốc (sample_20.csv)
+      </div>
+      <span class="badge">Chuẩn hóa theo Leader/tests</span>
+    </div>
+    <div class="card-body">
+      
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Thời Gian Chờ Trung Bình (Avg WT)</div>
+          <div class="kpi-val" id="kpi-wt">21.50 vs 21.60</div>
+          <div class="kpi-sub">NP: 21.50 | P: 21.60 (chênh lệch +0.10 do P bị phân mảnh)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Thời Gian Quay Vòng (Avg TAT)</div>
+          <div class="kpi-val" id="kpi-tat">25.50 vs 25.60</div>
+          <div class="kpi-sub">NP: 25.50 | P: 25.60</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid var(--accent-green);">
+          <div class="kpi-label">Thời Gian Phản Hồi (Avg RT)</div>
+          <div class="kpi-val" style="color: var(--accent-green);" id="kpi-rt">18.45 (Preemptive)</div>
+          <div class="kpi-sub">Giảm từ <strong>21.50</strong> xuống <strong>18.45</strong> (-14.2% thời gian chờ lần đầu)</div>
+        </div>
+      </div>
+
+      <div style="background: var(--surface-2); border-radius: 6px; padding: 14px 18px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6;">
+        💡 <strong>Điểm cốt lõi cần quan sát:</strong><br>
+        • Ở chế độ <strong>Preemptive</strong>, tiến trình <code>P1</code> (priority 3) vừa chạy được 1 đơn vị thời gian thì bị <code>P2</code> (priority 2) cướp quyền tại <code>t=1</code>, sau đó <code>P3</code> (priority 1) lại cướp quyền <code>P2</code> tại <code>t=2</code>. <code>P1</code> bị hoãn mãi đến <code>t=42</code> mới có cơ hội chạy tiếp!<br>
+        • Tuy nhiên, <code>P1</code> vẫn có <strong>RT = 0</strong> vì nó đã được chạm CPU ngay từ <code>t=0</code>.<br>
+        • Ở chế độ <strong>Non-preemptive</strong>, <code>P1</code> chạy một mạch từ <code>0 &rarr; 5</code>, hoàn thành sớm nhưng khiến các tiến trình ưu tiên tối cao như <code>P3</code> (pri 1) phải chịu thời gian chờ.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Experiment Sandbox -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+        Phòng Thí Nghiệm Đổi Thông Số (Live Experiment)
+      </div>
+      <span class="badge success">Thay đổi 1 tham số & quan sát hệ quả</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">
+        Chọn một kịch bản thử nghiệm nhanh, hoặc tự chọn một tiến trình để thay đổi <code>arrival</code> hoặc <code>priority</code>,
+        sau đó bấm <strong>Chạy Lại Thuật Toán</strong> để quan sát biểu đồ và chỉ số thay đổi tức thì.
+      </p>
+
+      <div class="preset-btns">
+        <button class="btn" onclick="applyPreset('p1_prio_1')">
+          🎯 Kịch bản 1: Tăng P1 thành Priority 1 (Tránh bị ngắt ở t=1)
+        </button>
+        <button class="btn" onclick="applyPreset('p3_late')">
+          ⏱️ Kịch bản 2: P3 đến muộn tại t=15 (P2 chạy trọn vẹn)
+        </button>
+        <button class="btn" onclick="applyPreset('starve_demo')">
+          ⚠️ Kịch bản 3: Đói CPU (P9 và P16 priority 5 bị dồn cuối)
+        </button>
+        <button class="btn" onclick="resetToSample20()">
+          ↺ Khôi phục gốc (sample_20.csv)
+        </button>
+      </div>
+
+      <div class="experiment-panel">
+        <div class="input-row">
+          <div class="input-group">
+            <label for="exp-pid">Chọn Tiến Trình:</label>
+            <select id="exp-pid" onchange="onExpPidChange()">
+              <!-- Filled via JS 1..20 -->
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="exp-arrival">Arrival Time (AT):</label>
+            <input type="number" id="exp-arrival" min="0" max="100" style="width: 100px;">
+          </div>
+          <div class="input-group">
+            <label for="exp-priority">Priority (Nhỏ = Cao):</label>
+            <input type="number" id="exp-priority" min="1" max="10" style="width: 100px;">
+          </div>
+          <div class="input-group">
+            <label>&nbsp;</label>
+            <button class="btn primary" onclick="runExperiment()">⚡ Cập Nhật & Chạy Lại Mô Phỏng</button>
+          </div>
+        </div>
+
+        <div id="exp-diff-summary" style="display:none; margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size: 13px;">
+          <!-- Diff text here -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Flowchart & Decision Architecture -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Sơ Đồ Luồng Quyết Định (Architecture & Decision Flow)
+      </div>
+      <span class="badge">src/core/PreemptiveScheduler.cpp</span>
+    </div>
+    <div class="card-body">
+      <div class="diagram-container">
+        <svg width="780" height="340" viewBox="0 0 780 340">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#686762"/>
+            </marker>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d9480f"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1: Arrival -->
+          <rect x="20" y="30" width="160" height="50" rx="6" fill="#f4f3ee" stroke="#d2cfc4" stroke-width="1.5"/>
+          <text x="100" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2022">Nạp Tiến Trình Đến</text>
+          <text x="100" y="70" text-anchor="middle" font-size="11" fill="#686762">AT &le; currentTime &rarr; Ready</text>
+
+          <!-- Flow line 1 -->
+          <line x1="180" y1="55" x2="230" y2="55" stroke="#686762" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <!-- Step 2: Queue Check -->
+          <polygon points="280,25 340,55 280,85 220,55" fill="#f4f3ee" stroke="#d2cfc4" stroke-width="1.5"/>
+          <text x="280" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2022">Ready Rỗng?</text>
+
+          <!-- Branch: Ready empty -> IDLE -->
+          <line x1="280" y1="85" x2="280" y2="130" stroke="#686762" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="290" y="110" font-size="11" fill="#686762">Có</text>
+          <rect x="220" y="130" width="120" height="40" rx="6" fill="#e9ecef" stroke="#adb5bd" stroke-width="1.5"/>
+          <text x="280" y="155" text-anchor="middle" font-size="12" font-weight="600" fill="#495057">Ghi IDLE (-1)</text>
+
+          <!-- Branch: Ready not empty -> Select top -->
+          <line x1="340" y1="55" x2="390" y2="55" stroke="#686762" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="360" y="48" font-size="11" fill="#686762">Không</text>
+
+          <!-- Step 3: Top min-heap -->
+          <rect x="390" y="30" width="160" height="50" rx="6" fill="#e7f5ff" stroke="#a5d8ff" stroke-width="1.5"/>
+          <text x="470" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#1864ab">Lấy curr = ready.top()</text>
+          <text x="470" y="68" text-anchor="middle" font-size="11" fill="#1971c2">min(priority, AT, index)</text>
+
+          <!-- Flow to Preemption check -->
+          <line x1="470" y1="80" x2="470" y2="130" stroke="#686762" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <!-- Decision: Event / Preemption -->
+          <polygon points="470,130 550,170 470,210 390,170" fill="#fff4e6" stroke="#ffd8a8" stroke-width="1.5"/>
+          <text x="470" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#d9480f">Có Arrival mới</text>
+          <text x="470" y="180" text-anchor="middle" font-size="11" fill="#d9480f">Pri &lt; curr.Pri?</text>
+
+          <!-- Preemption True (Red branch) -->
+          <line x1="550" y1="170" x2="620" y2="170" stroke="#d9480f" stroke-width="2" marker-end="url(#arrow-red)"/>
+          <text x="565" y="162" font-size="11" font-weight="700" fill="#d9480f">CÓ: NGẮT</text>
+          <rect x="620" y="145" width="140" height="50" rx="6" fill="#fff5f5" stroke="#ffc9c9" stroke-width="1.5"/>
+          <text x="690" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#c92a2a">TIẾM QUYỀN!</text>
+          <text x="690" y="183" text-anchor="middle" font-size="11" fill="#e03131">curr lùi về Ready</text>
+
+          <!-- Preemption False -->
+          <line x1="470" y1="210" x2="470" y2="260" stroke="#686762" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="480" y="235" font-size="11" fill="#686762">Không</text>
+          <rect x="390" y="260" width="160" height="50" rx="6" fill="#ebfbee" stroke="#b2f2bb" stroke-width="1.5"/>
+          <text x="470" y="282" text-anchor="middle" font-size="12" font-weight="600" fill="#2b8a3e">Chạy hết Burst</text>
+          <text x="470" y="298" text-anchor="middle" font-size="11" fill="#2f9e44">Tính CT, TAT, WT, RT</text>
+
+          <!-- Loopback to beginning -->
+          <path d="M 690 195 L 690 320 L 100 320 L 100 80" fill="none" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+          <path d="M 390 285 L 100 285" fill="none" stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="4,4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Base dataset from sample_20.csv
+const INITIAL_DATASET = [
+  {pid:1, arrival:0, burst:5, priority:3},
+  {pid:2, arrival:1, burst:3, priority:2},
+  {pid:3, arrival:2, burst:8, priority:1},
+  {pid:4, arrival:3, burst:2, priority:2},
+  {pid:5, arrival:4, burst:6, priority:4},
+  {pid:6, arrival:6, burst:1, priority:1},
+  {pid:7, arrival:8, burst:4, priority:3},
+  {pid:8, arrival:10, burst:2, priority:2},
+  {pid:9, arrival:12, burst:7, priority:5},
+  {pid:10, arrival:14, burst:3, priority:1},
+  {pid:11, arrival:16, burst:5, priority:2},
+  {pid:12, arrival:18, burst:1, priority:4},
+  {pid:13, arrival:20, burst:6, priority:3},
+  {pid:14, arrival:21, burst:2, priority:1},
+  {pid:15, arrival:24, burst:4, priority:2},
+  {pid:16, arrival:26, burst:3, priority:5},
+  {pid:17, arrival:28, burst:8, priority:1},
+  {pid:18, arrival:30, burst:2, priority:3},
+  {pid:19, arrival:32, burst:5, priority:4},
+  {pid:20, arrival:35, burst:3, priority:2}
+];
+
+let currentDataset = JSON.parse(JSON.stringify(INITIAL_DATASET));
+let currentMode = 'P'; // 'P' or 'NP'
+let currentTrace = [];
+let currentStepIdx = 0;
+let playInterval = null;
+let playSpeed = 900;
+
+// Colors for PIDs 1..20
+const PID_COLORS = [
+  '#4dabf7', '#ff8787', '#69db7c', '#ffa94d', '#da77f2',
+  '#38d9a9', '#ffd43b', '#4c6ef5', '#fa5252', '#20c997',
+  '#f76707', '#ae3ec9', '#748ffc', '#63e6be', '#fcc419',
+  '#845ef7', '#22b8cf', '#e03131', '#15aabf', '#a9e34b'
+];
+
+function getPidColor(pid) {
+  if (pid === -1) return '#868e96';
+  return PID_COLORS[(pid - 1) % PID_COLORS.length];
+}
+
+// -------------------------------------------------------------
+// EXACT SCHEDULERS MATCHING C++ PROJECT CORE
+// -------------------------------------------------------------
+function runSimulation(mode, procs) {
+  const n = procs.length;
+  if (n === 0) return { gantt: [], trace: [], results: [] };
+
+  const arrivals = procs.map((_, i) => i).sort((a, b) => {
+    if (procs[a].arrival !== procs[b].arrival) return procs[a].arrival - procs[b].arrival;
+    return a - b;
+  });
+
+  const remaining = procs.map(p => p.burst);
+  const startTime = procs.map(() => -1);
+  const results = procs.map((p, i) => ({ pid: p.pid, arrival: p.arrival, burst: p.burst, priority: p.priority, ct: 0, tat: 0, wt: 0, rt: 0, completed: false }));
+
+  let ready = [];
+  function pushReady(idx) {
+    ready.push(idx);
+    ready.sort((a, b) => {
+      if (procs[a].priority !== procs[b].priority) return procs[a].priority - procs[b].priority;
+      if (procs[a].arrival !== procs[b].arrival) return procs[a].arrival - procs[b].arrival;
+      return a - b;
+    });
+  }
+
+  let currentTime = 0;
+  let nextArr = 0;
+  let completed = 0;
+  let gantt = [];
+  let trace = [];
+
+  // Snapshot helper
+  function snapshot(type, desc, runningPid, runningRem) {
+    trace.push({
+      type,
+      time: currentTime,
+      runningPid: runningPid !== undefined ? runningPid : (gantt.length > 0 ? gantt[gantt.length - 1].pid : -1),
+      runningRem: runningRem !== undefined ? runningRem : 0,
+      readyQueue: ready.map(idx => ({ idx, pid: procs[idx].pid, priority: procs[idx].priority, arrival: procs[idx].arrival, rem: remaining[idx] })),
+      upcoming: arrivals.slice(nextArr).map(idx => ({ idx, pid: procs[idx].pid, priority: procs[idx].priority, arrival: procs[idx].arrival })),
+      gantt: JSON.parse(JSON.stringify(gantt)),
+      results: JSON.parse(JSON.stringify(results)),
+      description: desc
+    });
+  }
+
+  if (mode === 'NP') {
+    // ---------------- NON-PREEMPTIVE ----------------
+    while (nextArr < n || ready.length > 0) {
+      if (ready.length === 0 && currentTime < procs[arrivals[nextArr]].arrival) {
+        const nextTime = procs[arrivals[nextArr]].arrival;
+        gantt.push({ pid: -1, start: currentTime, end: nextTime });
+        snapshot('IDLE', `Tại t = ${currentTime}: Ready Queue rỗng. CPU IDLE đến t = ${nextTime} khi P${procs[arrivals[nextArr]].pid} đến.`, -1, 0);
+        currentTime = nextTime;
+      }
+
+      while (nextArr < n && procs[arrivals[nextArr]].arrival <= currentTime) {
+        pushReady(arrivals[nextArr++]);
+      }
+
+      if (ready.length === 0) continue;
+
+      const idx = ready.shift();
+      const p = procs[idx];
+      const start = currentTime;
+      startTime[idx] = start;
+      const end = start + p.burst;
+      currentTime = end;
+      remaining[idx] = 0;
+      gantt.push({ pid: p.pid, start, end });
+
+      const tat = end - p.arrival;
+      const wt = tat - p.burst;
+      const rt = start - p.arrival;
+      results[idx] = { pid: p.pid, arrival: p.arrival, burst: p.burst, priority: p.priority, ct: end, tat, wt, rt, completed: true };
+
+      snapshot('RUN_NP', `Tại t = ${start} &rarr; ${end}: Chạy P${p.pid} (Pri ${p.priority}, Burst ${p.burst}) không ngắt. P${p.pid} hoàn thành tại t = ${end}.`, p.pid, 0);
+    }
+  } else {
+    // ---------------- PREEMPTIVE ----------------
+    while (completed < n) {
+      while (nextArr < n && procs[arrivals[nextArr]].arrival <= currentTime) {
+        pushReady(arrivals[nextArr++]);
+      }
+
+      if (ready.length === 0) {
+        if (nextArr >= n) break;
+        const nextTime = procs[arrivals[nextArr]].arrival;
+        if (gantt.length > 0 && gantt[gantt.length - 1].pid === -1) {
+          gantt[gantt.length - 1].end = nextTime;
+        } else {
+          gantt.push({ pid: -1, start: currentTime, end: nextTime });
+        }
+        snapshot('IDLE', `Tại t = ${currentTime}: CPU IDLE đến t = ${nextTime} (chờ P${procs[arrivals[nextArr]].pid}).`, -1, 0);
+        currentTime = nextTime;
+        continue;
+      }
+
+      const curr = ready.shift();
+      let nextEventTime = currentTime + remaining[curr];
+      let preemptedBy = null;
+
+      while (nextArr < n && procs[arrivals[nextArr]].arrival < nextEventTime) {
+        const arrIdx = arrivals[nextArr];
+        if (procs[arrIdx].priority < procs[curr].priority) {
+          nextEventTime = procs[arrIdx].arrival;
+          preemptedBy = procs[arrIdx];
+          break;
+        } else {
+          pushReady(arrIdx);
+          nextArr++;
+        }
+      }
+
+      if (startTime[curr] === -1) {
+        startTime[curr] = currentTime;
+      }
+
+      const dt = nextEventTime - currentTime;
+      remaining[curr] -= dt;
+
+      if (gantt.length > 0 && gantt[gantt.length - 1].pid === procs[curr].pid) {
+        gantt[gantt.length - 1].end = nextEventTime;
+      } else {
+        gantt.push({ pid: procs[curr].pid, start: currentTime, end: nextEventTime });
+      }
+
+      const prevTime = currentTime;
+      currentTime = nextEventTime;
+
+      if (preemptedBy) {
+        pushReady(curr);
+        snapshot('PREEMPT', `Tại t = ${currentTime}: P${preemptedBy.pid} (Pri ${preemptedBy.priority}) đến! Vì Priority ${preemptedBy.priority} < ${procs[curr].priority}, P${procs[curr].pid} BỊ TIẾM QUYỀN (còn Burst ${remaining[curr]}). P${procs[curr].pid} quay về Ready Queue.`, procs[curr].pid, remaining[curr]);
+      } else {
+        if (remaining[curr] === 0) {
+          completed++;
+          const ct = currentTime;
+          const tat = ct - procs[curr].arrival;
+          const wt = tat - procs[curr].burst;
+          const rt = startTime[curr] - procs[curr].arrival;
+          results[curr] = { pid: procs[curr].pid, arrival: procs[curr].arrival, burst: procs[curr].burst, priority: procs[curr].priority, ct, tat, wt, rt, completed: true };
+          snapshot('COMPLETE', `Tại t = ${currentTime}: P${procs[curr].pid} đã chạy xong toàn bộ Burst Time! (CT=${ct}, TAT=${tat}, WT=${wt}, RT=${rt}).`, procs[curr].pid, 0);
+        } else {
+          pushReady(curr);
+          snapshot('STEP', `Tại t = ${currentTime}: P${procs[curr].pid} chạy một đoạn tới ${currentTime}.`, procs[curr].pid, remaining[curr]);
+        }
+      }
+    }
+  }
+
+  return { gantt, trace, results };
+}
+
+// -------------------------------------------------------------
+// UI RENDERING & CONTROLS
+// -------------------------------------------------------------
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('tab-p').classList.toggle('active', mode === 'P');
+  document.getElementById('tab-np').classList.toggle('active', mode === 'NP');
+  
+  const box = document.getElementById('commentary-box');
+  box.classList.toggle('np', mode === 'NP');
+
+  initSimulation();
+}
+
+function initSimulation() {
+  simPause();
+  const sim = runSimulation(currentMode, currentDataset);
+  currentTrace = sim.trace;
+  currentStepIdx = 0;
+  renderStep(currentStepIdx);
+  updateKPIs();
+}
+
+function renderStep(idx) {
+  if (currentTrace.length === 0) return;
+  const step = currentTrace[idx];
+
+  // Counter
+  document.getElementById('step-counter').textContent = `Bước: ${idx + 1} / ${currentTrace.length}`;
+  document.getElementById('clock-num').textContent = `t = ${step.time}`;
+
+  // Commentary
+  document.getElementById('commentary-text').innerHTML = step.description;
+
+  // CPU Box
+  const cpuBox = document.getElementById('cpu-box');
+  const cpuPid = document.getElementById('cpu-pid');
+  const cpuDetail = document.getElementById('cpu-detail');
+
+  if (step.runningPid === -1) {
+    cpuBox.className = 'cpu-box idle';
+    cpuPid.textContent = 'IDLE';
+    cpuDetail.textContent = 'Không có tiến trình chạy';
+    cpuPid.style.color = 'var(--idle-bg)';
+  } else {
+    cpuBox.className = 'cpu-box busy';
+    cpuPid.textContent = `P${step.runningPid}`;
+    cpuPid.style.color = getPidColor(step.runningPid);
+    cpuDetail.textContent = `Burst còn lại: ${step.runningRem}`;
+  }
+
+  // Ready Queue
+  const queueItems = document.getElementById('queue-items');
+  document.getElementById('queue-count').textContent = `${step.readyQueue.length} tiến trình`;
+  if (step.readyQueue.length === 0) {
+    queueItems.innerHTML = '<span style="color: var(--text-faint); font-size: 12px; font-style: italic;">Hàng đợi đang rỗng...</span>';
+  } else {
+    queueItems.innerHTML = step.readyQueue.map(q => `
+      <div class="queue-chip">
+        <span style="font-weight:700; color:${getPidColor(q.pid)};">P${q.pid}</span>
+        <span style="color:var(--text-muted); font-size:11.5px;">rem: ${q.rem}</span>
+        <span class="chip-pri pri-${q.priority}">Pri ${q.priority}</span>
+      </div>
+    `).join('');
+  }
+
+  // Upcoming
+  const upcomingItems = document.getElementById('upcoming-items');
+  document.getElementById('upcoming-count').textContent = `${step.upcoming.length} tiến trình`;
+  if (step.upcoming.length === 0) {
+    upcomingItems.innerHTML = '<span style="color: var(--text-faint); font-size: 12px; font-style: italic;">Đã đến toàn bộ...</span>';
+  } else {
+    upcomingItems.innerHTML = step.upcoming.map(u => `
+      <div class="queue-chip" style="opacity: 0.85;">
+        <span>P${u.pid} (AT: ${u.arrival})</span>
+        <span class="chip-pri pri-${u.priority}">Pri ${u.priority}</span>
+      </div>
+    `).join('');
+  }
+
+  // Gantt Chart
+  renderGantt(step.gantt, step.time);
+
+  // Table
+  renderTable(step.results, step.runningPid);
+}
+
+function renderGantt(gantt, curTime) {
+  const svg = document.getElementById('gantt-svg');
+  svg.innerHTML = '';
+
+  const totalTime = 80;
+  const width = 860;
+  const height = 50;
+  const marginX = 20;
+  const availW = width - marginX * 2;
+  const scale = availW / totalTime;
+
+  // Background grid lines
+  for (let t = 0; t <= totalTime; t += 10) {
+    const x = marginX + t * scale;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x);
+    line.setAttribute('y1', 5);
+    line.setAttribute('x2', x);
+    line.setAttribute('y2', height + 20);
+    line.setAttribute('stroke', '#e6e4dc');
+    line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', x);
+    txt.setAttribute('y', height + 25);
+    txt.setAttribute('font-size', '10');
+    txt.setAttribute('font-family', 'ui-monospace, monospace');
+    txt.setAttribute('fill', '#98968f');
+    txt.setAttribute('text-anchor', 'middle');
+    txt.textContent = t;
+    svg.appendChild(txt);
+  }
+
+  // Gantt segments
+  gantt.forEach(seg => {
+    const x = marginX + seg.start * scale;
+    const w = (seg.end - seg.start) * scale;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x);
+    rect.setAttribute('y', 10);
+    rect.setAttribute('width', Math.max(w, 2));
+    rect.setAttribute('height', height - 10);
+    rect.setAttribute('rx', '3');
+    rect.setAttribute('fill', getPidColor(seg.pid));
+    rect.setAttribute('stroke', '#ffffff');
+    rect.setAttribute('stroke-width', '1');
+    svg.appendChild(rect);
+
+    if (w > 14) {
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', x + w / 2);
+      txt.setAttribute('y', 10 + (height - 10) / 2 + 4);
+      txt.setAttribute('font-size', w > 25 ? '11' : '9');
+      txt.setAttribute('font-weight', '700');
+      txt.setAttribute('font-family', 'ui-monospace, monospace');
+      txt.setAttribute('fill', seg.pid === -1 ? '#ffffff' : '#ffffff');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.textContent = seg.pid === -1 ? 'IDLE' : `P${seg.pid}`;
+      svg.appendChild(txt);
+    }
+  });
+
+  // Current Time Cursor
+  const curX = marginX + curTime * scale;
+  const cursor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  cursor.setAttribute('x1', curX);
+  cursor.setAttribute('y1', 5);
+  cursor.setAttribute('x2', curX);
+  cursor.setAttribute('y2', height + 10);
+  cursor.setAttribute('stroke', '#d9480f');
+  cursor.setAttribute('stroke-width', '2');
+  svg.appendChild(cursor);
+}
+
+function renderTable(results, runningPid) {
+  const tbody = document.getElementById('sim-procs-tbody');
+  tbody.innerHTML = results.map(r => {
+    const isActive = r.pid === runningPid;
+    return `
+      <tr class="${isActive ? 'active-row' : ''}">
+        <td style="font-weight:700; color:${getPidColor(r.pid)};">P${r.pid}</td>
+        <td>${r.arrival}</td>
+        <td>${r.burst}</td>
+        <td><span class="chip-pri pri-${r.priority}">Pri ${r.priority}</span></td>
+        <td>${r.completed ? r.ct : '-'}</td>
+        <td>${r.completed ? r.tat : '-'}</td>
+        <td>${r.completed ? r.wt : '-'}</td>
+        <td>${r.completed ? r.rt : '-'}</td>
+        <td>${r.completed ? '<span class="badge success">Xong</span>' : (isActive ? '<span class="badge danger">Đang chạy</span>' : '<span class="badge">Chờ</span>')}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// -------------------------------------------------------------
+// PLAYBACK NAVIGATION
+// -------------------------------------------------------------
+function simFirst() { simPause(); currentStepIdx = 0; renderStep(currentStepIdx); }
+function simLast() { simPause(); currentStepIdx = currentTrace.length - 1; renderStep(currentStepIdx); }
+function simPrev() { simPause(); if (currentStepIdx > 0) { currentStepIdx--; renderStep(currentStepIdx); } }
+function simNext() { simPause(); if (currentStepIdx < currentTrace.length - 1) { currentStepIdx++; renderStep(currentStepIdx); } }
+function simReset() { simFirst(); }
+
+function simTogglePlay() {
+  if (playInterval) {
+    simPause();
+  } else {
+    simPlay();
+  }
+}
+
+function simPlay() {
+  if (currentStepIdx >= currentTrace.length - 1) {
+    currentStepIdx = 0;
+  }
+  const btn = document.getElementById('btn-play');
+  btn.textContent = '⏸ Tạm dừng';
+  btn.className = 'btn';
+  playInterval = setInterval(() => {
+    if (currentStepIdx < currentTrace.length - 1) {
+      currentStepIdx++;
+      renderStep(currentStepIdx);
+    } else {
+      simPause();
+    }
+  }, playSpeed);
+}
+
+function simPause() {
+  if (playInterval) {
+    clearInterval(playInterval);
+    playInterval = null;
+  }
+  const btn = document.getElementById('btn-play');
+  btn.textContent = '▶ Chạy tự động';
+  btn.className = 'btn primary';
+}
+
+function changeSpeed(val) {
+  playSpeed = parseInt(val, 10);
+  if (playInterval) {
+    simPause();
+    simPlay();
+  }
+}
+
+// -------------------------------------------------------------
+// EXPERIMENT SANDBOX
+// -------------------------------------------------------------
+function initExperimentSelect() {
+  const sel = document.getElementById('exp-pid');
+  sel.innerHTML = currentDataset.map(p => `
+    <option value="${p.pid}">P${p.pid} (AT: ${p.arrival}, BT: ${p.burst}, Pri: ${p.priority})</option>
+  `).join('');
+  onExpPidChange();
+}
+
+function onExpPidChange() {
+  const pid = parseInt(document.getElementById('exp-pid').value, 10);
+  const p = currentDataset.find(x => x.pid === pid);
+  if (p) {
+    document.getElementById('exp-arrival').value = p.arrival;
+    document.getElementById('exp-priority').value = p.priority;
+  }
+}
+
+function runExperiment() {
+  const pid = parseInt(document.getElementById('exp-pid').value, 10);
+  const newArr = parseInt(document.getElementById('exp-arrival').value, 10);
+  const newPri = parseInt(document.getElementById('exp-priority').value, 10);
+
+  const p = currentDataset.find(x => x.pid === pid);
+  if (p) {
+    p.arrival = Math.max(0, newArr);
+    p.priority = Math.max(1, newPri);
+  }
+
+  initSimulation();
+
+  const diffBox = document.getElementById('exp-diff-summary');
+  diffBox.style.display = 'block';
+  diffBox.innerHTML = `<strong>Đã cập nhật P${pid}:</strong> Arrival = <code>${newArr}</code>, Priority = <code>${newPri}</code>. Toàn bộ chuỗi sự kiện và Gantt đã được tính toán lại theo logic chuẩn C++. Bấm <strong>▶ Chạy tự động</strong> ở trên để xem diễn biến mới!`;
+}
+
+function applyPreset(preset) {
+  currentDataset = JSON.parse(JSON.stringify(INITIAL_DATASET));
+  if (preset === 'p1_prio_1') {
+    currentDataset[0].priority = 1; // P1 pri = 1
+  } else if (preset === 'p3_late') {
+    currentDataset[2].arrival = 15; // P3 comes late
+  } else if (preset === 'starve_demo') {
+    currentDataset[8].priority = 5; // P9
+    currentDataset[15].priority = 5; // P16
+  }
+  initExperimentSelect();
+  runExperiment();
+}
+
+function resetToSample20() {
+  currentDataset = JSON.parse(JSON.stringify(INITIAL_DATASET));
+  initExperimentSelect();
+  document.getElementById('exp-diff-summary').style.display = 'none';
+  initSimulation();
+}
+
+function updateKPIs() {
+  const simNP = runSimulation('NP', currentDataset);
+  const simP = runSimulation('P', currentDataset);
+
+  const avgWtNP = (simNP.results.reduce((s, r) => s + r.wt, 0) / simNP.results.length).toFixed(2);
+  const avgWtP = (simP.results.reduce((s, r) => s + r.wt, 0) / simP.results.length).toFixed(2);
+  const avgTatNP = (simNP.results.reduce((s, r) => s + r.tat, 0) / simNP.results.length).toFixed(2);
+  const avgTatP = (simP.results.reduce((s, r) => s + r.tat, 0) / simP.results.length).toFixed(2);
+  const avgRtNP = (simNP.results.reduce((s, r) => s + r.rt, 0) / simNP.results.length).toFixed(2);
+  const avgRtP = (simP.results.reduce((s, r) => s + r.rt, 0) / simP.results.length).toFixed(2);
+
+  document.getElementById('kpi-wt').textContent = `${avgWtNP} vs ${avgWtP}`;
+  document.getElementById('kpi-tat').textContent = `${avgTatNP} vs ${avgTatP}`;
+  document.getElementById('kpi-rt').textContent = `${avgRtP} (P) vs ${avgRtNP} (NP)`;
+}
+
+// Initial Boot
+initExperimentSelect();
+initSimulation();
+</script>
+
+</body>
+</html>
