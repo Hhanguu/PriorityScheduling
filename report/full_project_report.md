@@ -6,6 +6,7 @@
 - Mã học phần: 012012500105
 - GV hướng dẫn: Mai Ngọc Châu
 - Đề tài: OS_SCH_03 — Priority scheduling: non-preemptive và preemptive
+- GitHub: https://github.com/Hhanguu/PriorityScheduling
 - Video demo (Final Project): https://www.youtube.com/watch?v=Gb5iO-2dJhc
 
 ---
