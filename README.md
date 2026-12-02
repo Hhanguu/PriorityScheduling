@@ -126,7 +126,8 @@ build\Debug\PriorityScheduling.exe
 
 ## Demo
 
-Video demo (2:19, chưa thuyết minh): https://www.youtube.com/watch?v=X099N5kWD74
+- **Video báo cáo/demo đầy đủ (Final Project):** https://www.youtube.com/watch?v=Gb5iO-2dJhc
+- **Clip demo ngắn (2:19, chưa thuyết minh):** https://www.youtube.com/watch?v=X099N5kWD74
 
 Kịch bản demo 2–3 phút (không cần thuyết minh, thêm caption chữ):
 
@@ -138,7 +139,7 @@ Kịch bản demo 2–3 phút (không cần thuyết minh, thêm caption chữ):
    dữ liệu cũ vẫn được giữ.
 6. Nạp `input/perf_10000.csv` → xem nhãn `Benchmark` (P khoảng 2 giây ở bản Release).
 
-Lưu ý: video quay bằng bản **Debug** nên số đo trong video lớn hơn bảng 8 trong báo cáo
+Lưu ý: clip demo ngắn quay bằng bản **Debug** nên số đo trong video lớn hơn bảng 8 trong báo cáo
 (NP chậm hơn ~2,7 lần, P chậm hơn ~4,4 lần). Số Release dùng trong báo cáo.
 
 ## Dữ liệu đầu vào
