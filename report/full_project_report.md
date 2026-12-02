@@ -5,7 +5,7 @@
 - Nhóm: 12
 - Mã học phần: 012012500105
 - GV hướng dẫn: Mai Ngọc Châu
-- Đề tài: Mô phỏng lập lịch CPU theo độ ưu tiên
+- Đề tài: OS_SCH_03 — Priority scheduling: non-preemptive và preemptive
 - Video demo (Final Project): https://www.youtube.com/watch?v=Gb5iO-2dJhc
 
 ---

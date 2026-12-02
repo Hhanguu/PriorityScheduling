@@ -1,6 +1,6 @@
 # Priority Scheduling
 
-Đề tài **OS_SCH_03** — mô phỏng/hiển thị hai biến thể **lập lịch CPU theo độ ưu tiên**
+Đề tài **OS_SCH_03 — Priority scheduling: non-preemptive và preemptive**: mô phỏng/hiển thị hai biến thể **lập lịch CPU theo độ ưu tiên**
 trên cùng một bộ dữ liệu:
 
 - **Non-preemptive** — tiến trình đã được chọn CPU thì chạy hết Burst Time, không bị ngắt

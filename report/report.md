@@ -7,6 +7,7 @@
 
 **Repository:** https://github.com/Hhanguu/PriorityScheduling  
 **Topic Code:** OS_SCH_03  
+**Topic:** Priority scheduling: non-preemptive và preemptive  
 **Date:** November 26, 2026  
 **Demo video:** https://www.youtube.com/watch?v=Gb5iO-2dJhc
 
