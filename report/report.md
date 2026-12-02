@@ -1,6 +1,6 @@
 # Operating Systems Project Report
 ## CPU Priority Scheduling Simulation
-### Group 10 — Course Code: 012012500105
+### Group 12 — Course Code: 012012500105
 ### Instructor: Mai Ngọc Châu
 
 ---

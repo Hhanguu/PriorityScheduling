@@ -2,7 +2,7 @@
 
 ## Thông tin chung
 
-- Nhóm: 10
+- Nhóm: 12
 - Mã học phần: 012012500105
 - GV hướng dẫn: Mai Ngọc Châu
 - Đề tài: Mô phỏng lập lịch CPU theo độ ưu tiên
