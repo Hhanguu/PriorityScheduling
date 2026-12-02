@@ -1,6 +1,6 @@
 # Kế hoạch 8 tuần — Priority Scheduling
 
-**Cập nhật:** 2026-11-02
+**Cập nhật:** 2026-12-02
 **Mục tiêu:** hoàn thiện ứng dụng Qt6 so sánh Non-preemptive và Preemptive Priority
 trên cùng dữ liệu CSV, có test, benchmark và tài liệu nghiệm thu.
 
@@ -15,11 +15,11 @@ trên cùng dữ liệu CSV, có test, benchmark và tài liệu nghiệm thu.
 | 5 | GUI skeleton + tích hợp | `MainWindow`, `GanttChart`, test U01–U13 | Xong |
 | 6 | Hoàn thiện GUI | Gantt, bảng so sánh, xuất đủ 5 file | Xong (PR #40: bảng ảo, bỏ cắt 10.000 dòng, Gantt cuộn ngang) |
 | 7 | Benchmark, tối ưu | `benchmark_runner`, `benchmark_np`, `generate_perf`, `report/` | Xong |
-| 8 | Nghiệm thu, tài liệu, demo | `ctest`, README, báo cáo, video | Code xong; còn báo cáo cuối |
+| 8 | Nghiệm thu, tài liệu, demo | `ctest`, README, báo cáo, video | Xong (báo cáo cuối + PDF, README, video demo) |
 
 ## 2. Trạng thái hiện tại
 
-Đã có trên `main` (sau khi merge #37, #38, #39; #40 đang chờ review):
+Đã có trên `main` (sau khi merge #37, #38, #39, #40):
 
 - Core không phụ thuộc Qt: `Process`, `GanttSegment`, `ScheduleResult`, `Metrics`.
 - `NonPreemptiveScheduler` (min-heap) và `PreemptiveScheduler` (min-heap + mô phỏng theo sự kiện).

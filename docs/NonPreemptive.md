@@ -2,7 +2,7 @@
 
 **Phạm vi:** Module `NonPreemptiveScheduler` trong dự án PriorityScheduling.
 **Pseudocode và flowchart:** [algorithms.md](algorithms.md).
-**Trạng thái:** Tài liệu thiết kế; không khẳng định đã triển khai hoặc kiểm thử.
+**Trạng thái:** Đã triển khai và kiểm thử (unit test N01–N18, regression test NP).
 **Căn cứ:** `docs/conventions.md` (quy ước chung của nhóm).
 
 ## 1. Cấu trúc thư mục

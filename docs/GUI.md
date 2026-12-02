@@ -109,6 +109,5 @@ Trên Linux không có màn hình có thể dùng `QT_QPA_PLATFORM=offscreen` kh
 
 ## 8. Việc còn lại
 
-- Kiểm tra thủ công U04 (IDLE), U10 (resize) và U11 (cuộn 500 dòng) trên máy có màn hình.
-- Bổ sung test tự động cho nội dung Gantt nếu cần.
-- Chụp ảnh/video demo GUI để đưa vào báo cáo.
+Không còn hạng mục bắt buộc. Video demo đã có trong README; các bước kiểm tra thủ công
+U04 (IDLE), U10 (resize) và U11 (cuộn 500 dòng) trên máy có màn hình chỉ là tùy chọn.
