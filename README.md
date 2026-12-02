@@ -49,10 +49,13 @@ tests/
   data/       input + ket_qua/ (expected results)
   third_party/doctest.h
 docs/
-  api.md, conventions.md, algorithms.md,
+  README.md (mục lục), api.md, conventions.md, algorithms.md,
   csv-handler.md, NonPreemptive.md, Preemptive.md,
-  GUI.md, plan.md, interactive_priority_scheduling.html, test-cases/
+  GUI.md, testing.md, benchmark.md, plan.md,
+  interactive_priority_scheduling.html, test-cases/
 ```
+
+Mục lục tài liệu: [docs/README.md](docs/README.md)
 
 Quy ước chung của nhóm: [docs/conventions.md](docs/conventions.md)
 
@@ -224,8 +227,11 @@ Hoặc chạy trực tiếp từng bộ test:
 
 | Tài liệu | Nội dung |
 |---|---|
+| [docs/README.md](docs/README.md) | Mục lục tài liệu và thứ tự đọc |
 | [docs/api.md](docs/api.md) | Hợp đồng API v1.0 + bảng kết quả chuẩn |
 | [docs/conventions.md](docs/conventions.md) | Quy ước chung — pháp nhân: Leader |
+| [docs/testing.md](docs/testing.md) | Tổng quan kiểm thử, cách chạy, map test ID → file |
+| [docs/benchmark.md](docs/benchmark.md) | Phương pháp đo và kết quả benchmark NP/P/GUI |
 | [docs/test-cases/](docs/test-cases/) | Bộ test case chia theo thành viên |
 | [docs/algorithms.md](docs/algorithms.md) | Pseudocode và flowchart hai thuật toán |
 | [docs/plan.md](docs/plan.md) | Kế hoạch 8 tuần và trạng thái |
