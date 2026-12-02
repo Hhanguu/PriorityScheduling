@@ -61,26 +61,26 @@ Chương trình có các yêu cầu chính:
 Hệ thống chia thành các lớp rõ ràng để dễ kiểm thử:
 
 ```
-┌─────────────────────────────────────────────┐
-│                 Qt6 GUI (UI)               │
-│  MainWindow · GanttChart · ProcessTableModel│
-└───────────────────┬─────────────────────────┘
-                    │
-┌───────────────────▼─────────────────────────┐
-│              Core Library (ps_core)          │
-│  NonPreemptiveScheduler · PreemptiveScheduler│
-│  Metrics · Process · ScheduleResult         │
-└───────────────────┬─────────────────────────┘
-                    │
-┌───────────────────▼─────────────────────────┐
-│                     I/O                       │
-│            CsvHandler (read/write)         │
-└───────────────────┬─────────────────────────┘
-                    │
-┌───────────────────▼─────────────────────────┐
-│              Benchmark tools                 │
-│  benchmark_runner · benchmark_np · generate_perf │
-└─────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│                     Qt6 GUI (UI)                     │
+│     MainWindow · GanttChart · ProcessTableModel      │
+└───────────────────────────┬──────────────────────────┘
+                            │
+┌───────────────────────────▼──────────────────────────┐
+│                Core Library (ps_core)                │
+│     NonPreemptiveScheduler · PreemptiveScheduler     │
+│          Metrics · Process · ScheduleResult          │
+└───────────────────────────┬──────────────────────────┘
+                            │
+┌───────────────────────────▼──────────────────────────┐
+│                         I/O                          │
+│               CsvHandler (read/write)                │
+└───────────────────────────┬──────────────────────────┘
+                            │
+┌───────────────────────────▼──────────────────────────┐
+│                   Benchmark tools                    │
+│   benchmark_runner · benchmark_np · generate_perf    │
+└──────────────────────────────────────────────────────┘
 ```
 
 Quy tắc phụ thuộc:

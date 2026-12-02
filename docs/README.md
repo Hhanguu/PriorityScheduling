@@ -33,7 +33,7 @@
 | Test case | [`test-cases/README.md`](test-cases/README.md) | Đặc tả C01–C25, N01–N18, P01–P18, U01–U16, M01–M07, I01–I08 | Thành viên, QA |
 | Hiệu năng | [`benchmark.md`](benchmark.md) | Môi trường đo, dataset, kết quả NP/P/GUI, cách tái lập | Người chấm, QA |
 | Báo cáo | [`../report/report.md`](../report/report.md) / [`report.pdf`](../report/report.pdf) | Báo cáo cuối bản tiếng Anh | Giảng viên |
-| Báo cáo | [`../report/full_project_report.md`](../report/full_project_report.md) / [`full_project_report.pdf`](../report/full_project_report.pdf) | Báo cáo cuối bản tiếng Việt | Giảng viên |
+| Báo cáo | [`../report/full_project_report.md`](../report/full_project_report.md) / [`full_project_report.pdf`](../report/full_project_report.pdf) / [`full_project_report.docx`](../report/full_project_report.docx) | Báo cáo cuối bản tiếng Việt (Markdown, PDF, Word) | Giảng viên |
 | Tối ưu NP | [`../report/non-preemptive-optimization.md`](../report/non-preemptive-optimization.md) | Số liệu benchmark trước/sau tối ưu NP | Người chấm, QA |
 | Trực quan | [`interactive_priority_scheduling.html`](interactive_priority_scheduling.html) | Trang HTML offline mô phỏng hai thuật toán | Mọi người |
 

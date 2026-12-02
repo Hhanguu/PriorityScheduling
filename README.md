@@ -14,7 +14,8 @@ xuất kết quả ra **CSV**. Giao diện desktop viết bằng **Qt6 Widgets**
 > và benchmark đều xong. `ctest` chạy 3 bộ (79 + 10 + 10 case) và pass toàn bộ; GUI hiển
 > thị đủ file 1.000.000 dòng. Báo cáo cuối ở [`report/report.md`](report/report.md)
 > (PDF: [`report/report.pdf`](report/report.pdf)) và
-> [`report/full_project_report.md`](report/full_project_report.md).
+> [`report/full_project_report.md`](report/full_project_report.md) (Word:
+> [`report/full_project_report.docx`](report/full_project_report.docx)).
 > Giải thích trực quan thuật toán: [`docs/interactive_priority_scheduling.html`](docs/interactive_priority_scheduling.html).
 > CSV lỗi để thử phần báo lỗi của GUI nằm trong [`input/bad_*.csv`](input).
 
