@@ -6,6 +6,7 @@
 - Mã học phần: 012012500105
 - GV hướng dẫn: Mai Ngọc Châu
 - Đề tài: Mô phỏng lập lịch CPU theo độ ưu tiên
+- Video demo (Final Project): https://www.youtube.com/watch?v=Gb5iO-2dJhc
 
 ---
 
