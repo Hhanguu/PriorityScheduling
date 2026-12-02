@@ -542,15 +542,17 @@ This project successfully implements and compares Non-preemptive and Preemptive 
 - Integration tests: 10 test cases / 318 assertions
 - GUI tests: 10 test cases / 215 assertions
 
-### 9.2 Member Responsibility
+### 9.2 Member Responsibility and Completion
 
-| Member | Module | Deliverables |
-|--------|--------|-------------|
-| Võ Nguyễn Minh Hưng (Leader) | Architecture, build, integration | `CMakeLists.txt`, `docs/api.md`, `docs/conventions.md`, integration tests (I01–I10), benchmark tools (`benchmark_np`, `generate_perf`), `report/non-preemptive-optimization.md` |
-| Huỳnh Tuấn Kiệt (NP) | Non-preemptive scheduler | `src/core/NonPreemptiveScheduler.{h,cpp}`, unit tests N01–N18 (`np_regression_test.cpp`, `np_edge_test.cpp`) |
-| Nguyễn Trường Vĩ (P) | Preemptive scheduler | `src/core/PreemptiveScheduler.{h,cpp}`, unit tests P01–P18 (`preemptive_test.cpp`) |
-| Lê Đình Minh Hưng (GUI) | Qt GUI | `src/ui/MainWindow.{h,cpp}`, `src/ui/GanttChart.{h,cpp}`, `src/ui/ProcessTableModel.{h,cpp}`, GUI tests U01–U16 (`gui_test.cpp`) |
-| Nguyễn Kim Hoàng Lan (CSV) | CSV I/O | `src/io/CsvHandler.{h,cpp}`, unit tests C01–C25 (`csv_handler_test.cpp`) |
+| Member | Module | Deliverables | Completion |
+|--------|--------|-------------|---:|
+| Võ Nguyễn Minh Hưng (Leader) | Architecture, build, integration | `CMakeLists.txt`, `docs/api.md`, `docs/conventions.md`, integration tests (I01–I10), benchmark tools (`benchmark_np`, `generate_perf`), `report/non-preemptive-optimization.md` | 100% |
+| Huỳnh Tuấn Kiệt (NP) | Non-preemptive scheduler | `src/core/NonPreemptiveScheduler.{h,cpp}`, unit tests N01–N18 (`np_regression_test.cpp`, `np_edge_test.cpp`) | 100% |
+| Nguyễn Trường Vĩ (P) | Preemptive scheduler | `src/core/PreemptiveScheduler.{h,cpp}`, unit tests P01–P18 (`preemptive_test.cpp`) | 100% |
+| Lê Đình Minh Hưng (GUI) | Qt GUI | `src/ui/MainWindow.{h,cpp}`, `src/ui/GanttChart.{h,cpp}`, `src/ui/ProcessTableModel.{h,cpp}`, GUI tests U01–U16 (`gui_test.cpp`) | 40% |
+| Nguyễn Kim Hoàng Lan (CSV) | CSV I/O | `src/io/CsvHandler.{h,cpp}`, unit tests C01–C25 (`csv_handler_test.cpp`) | 100% |
+
+Note: Lê Đình Minh Hưng completed 40% — did not record the demo video; careless working process and repeatedly missed deadlines.
 
 ---
 

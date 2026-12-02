@@ -189,15 +189,17 @@ Dự án hoàn thành yêu cầu so sánh **Non-preemptive vs Preemptive Priorit
 
 ---
 
-## 9) Phân công thành viên (tóm tắt)
+## 9) Phân công thành viên và mức độ hoàn thành
 
-| Thành viên | Phần việc chính |
-|---|---|
-| Võ Nguyễn Minh Hưng (Leader) | Kiến trúc, tích hợp, QA, benchmark, tài liệu |
-| Huỳnh Tuấn Kiệt (NP) | Non-preemptive scheduler + unit tests |
-| Nguyễn Trường Vĩ (P) | Preemptive scheduler + unit tests |
-| Lê Đình Minh Hưng (GUI) | MainWindow/Gantt/virtual table + gui tests |
-| Nguyễn Kim Hoàng Lan (CSV) | CsvHandler + validate + integration IO |
+| Thành viên | Phần việc chính | Mức độ hoàn thành |
+|---|---|---:|
+| Võ Nguyễn Minh Hưng (Leader) | Kiến trúc, tích hợp, QA, benchmark, tài liệu | 100% |
+| Huỳnh Tuấn Kiệt (NP) | Non-preemptive scheduler + unit tests | 100% |
+| Nguyễn Trường Vĩ (P) | Preemptive scheduler + unit tests | 100% |
+| Lê Đình Minh Hưng (GUI) | MainWindow/Gantt/virtual table + gui tests | 40% |
+| Nguyễn Kim Hoàng Lan (CSV) | CsvHandler + validate + integration IO | 100% |
+
+Ghi chú: Lê Đình Minh Hưng hoàn thành 40% — không quay video demo; quá trình làm việc cẩu thả, trễ deadline nhiều lần.
 
 ---
 
