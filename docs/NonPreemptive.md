@@ -27,6 +27,7 @@ PriorityScheduling/
     ├── conventions.md
     └── NonPreemptive.md
 ```
+
 ## 2. Kiểu dữ liệu dùng chung
 | Kiểu | Trường | Vai trò |
 |---|---|---|
@@ -188,21 +189,21 @@ Ghi `pid = -1` cho IDLE. Các đoạn Gantt liền kề cùng `pid` cần đư�
 
 ## 8. Kiểm thử module
 
-Sau khi hoàn thành code, mình sẽ kiểm tra lại module Non-preemptive để đảm bảo thuật toán chạy đúng theo yêu cầu.
+Module đã được kiểm tra bằng unit test Non-preemptive N01–N18 và regression test NP (doctest), tất cả pass.
 
-Một số trường hợp cần kiểm tra:
+Các trường hợp đã kiểm tra:
 
-- Kiểm tra khi chỉ có một tiến trình.
-- Kiểm tra tiến trình đang chạy có bị ngắt khi tiến trình ưu tiên cao hơn xuất hiện hay không.
-- Kiểm tra thứ tự chạy khi các tiến trình có cùng độ ưu tiên.
-- Kiểm tra trạng thái IDLE khi CPU chưa có tiến trình để chạy.
-- Kiểm tra kết quả tính toán CT, TAT, WT, RT và Gantt Chart có chính xác không.
+- Một tiến trình.
+- Tiến trình đang chạy **không** bị ngắt khi tiến trình ưu tiên cao hơn xuất hiện (đúng đặc trưng non-preemptive).
+- Thứ tự chạy khi các tiến trình có cùng độ ưu tiên.
+- Trạng thái IDLE khi CPU chưa có tiến trình để chạy.
+- Kết quả tính toán CT, TAT, WT, RT và Gantt Chart.
 
-Phần kiểm thử sẽ sử dụng **doctest** theo quy định chung của nhóm và được thực hiện sau khi viết xong thuật toán.
+Kiểm thử dùng **doctest** theo quy định chung của nhóm.
 
 ## 9. Giao diện hiển thị (UI)
 
-Module không tự vẽ UI. Phần `ui/` sẽ nhận `ScheduleResult` để:
+Module không tự vẽ UI. Phần `ui/` nhận `ScheduleResult` để:
 
 - Hiển thị PID số nguyên `1` thành `P1`; `-1` thành `IDLE`.
 - Hiển thị bảng `CT/TAT/WT/RT`, các giá trị trung bình và Gantt Chart.

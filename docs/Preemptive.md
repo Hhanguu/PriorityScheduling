@@ -59,7 +59,7 @@ int main() {
 
     // Gọi hàm static của class
     ScheduleResult result = PreemptiveScheduler::schedule(processes);
-    
+
     // result.processes chứa danh sách ProcessResult (CT, TAT, WT, RT)
     // result.gantt chứa các đoạn GanttSegment
     return 0;

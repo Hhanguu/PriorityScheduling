@@ -72,8 +72,8 @@ Không còn hạng mục bắt buộc. Đã hoàn tất:
 (in usage khi thiếu tham số), và `tests/unit/non-preemptive/np_edge_test.cpp` (N13–N18,
 6 case / 226 assertion) đã được commit.
 
-Tùy chọn (không bắt buộc): kiểm tra thủ công GUI U04/U10/U11 trên máy có màn hình và
-quay video demo — xem [GUI.md](GUI.md) §8.
+Tùy chọn (không bắt buộc): kiểm tra thủ công GUI U04/U10/U11 trên máy có màn hình —
+xem [GUI.md](GUI.md) §8. Video demo đã hoàn thành và được gắn trong README.
 
 ## 4. Điều kiện nghiệm thu
 

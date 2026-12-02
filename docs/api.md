@@ -1,4 +1,4 @@
-
+# Hợp đồng API — v1.0
 
 ## 1. Nguyên tắc chung
 
@@ -8,7 +8,7 @@
 4. Không module nào tự định nghĩa lại struct dùng chung.
 5. Include một kiểu duy nhất: `"core/..."`, `"io/..."`, `"ui/..."`, `"benchmark/..."`.
 6. Mọi trường thời gian là `long long`; `pid`, `priority` là `int`.
-7. Header dùng `#pragma once`. Không dùng namespace
+7. Header dùng `#pragma once`. Không dùng namespace.
 8. Hàm public là `static` trong class, không dùng free function cho API chung.
 
 ### Quan hệ phụ thuộc (bắt buộc)

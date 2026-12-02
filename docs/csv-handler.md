@@ -342,7 +342,7 @@ PriorityScheduling/
 1. Tên hàm và chữ ký: `class CsvHandler` với bốn hàm `static` (`readProcesses`, `writeProcessResults`, `writeGantt`, `writeComparison`), trả `bool` kèm `std::string& error`.
 2. Gộp các đoạn Gantt liền kề cùng `pid` là việc của scheduler; `writeGantt` chỉ ghi lại.
 3. Làm tròn 2 chữ số thập phân khi ghi `comparison.csv` do `writeComparison` đảm nhiệm, dựa trên ba trường `average*` mà `Metrics` đã điền.
-4. Còn lại: tên file tài liệu theo quy ước `docs/<Module>.md` (hiện là `csv-handler.md`), cần hỏi nhóm có đổi thành `CsvHandler.md` hay không.
+4. Tên file tài liệu giữ theo quy ước `docs/<Module>.md` (`csv-handler.md`); không cần đổi.
 
 ## 6. Kế hoạch kiểm thử độc lập
 

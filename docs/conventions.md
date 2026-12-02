@@ -11,17 +11,18 @@ PriorityScheduling/
               NonPreemptiveScheduler.{h,cpp}, PreemptiveScheduler.{h,cpp},
               Metrics.{h,cpp}
     io/       CsvHandler.{h,cpp}
-    ui/       MainWindow.{h,cpp}, GanttChart.{h,cpp}
+    ui/       MainWindow.{h,cpp}, GanttChart.{h,cpp}, ProcessTableModel.{h,cpp}
     benchmark/ Benchmark.{h,cpp}
+    benchmark_main.cpp
   tests/
     unit/         <thành viên>/<module>_test.cpp
     integration/  ket_qua_test.cpp
     third_party/  doctest.h
-  tools/      generate_perf.cpp
+  tools/      generate_perf.cpp, benchmark_np.cpp
   samples/    sample.csv (10), sample_20.csv (20), perf_<n>.csv (sinh ra, gitignore)
   input/     dữ liệu người dùng
   output/    kết quả chương trình ghi ra
-  report/    số liệu benchmark
+  report/    báo cáo + số liệu benchmark
   docs/      api.md, conventions.md, test-cases/, <Module>.md
   build/     không commit
 ```

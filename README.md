@@ -35,13 +35,13 @@ src/
   core/       Process, ScheduleResult, GanttSegment,
               NonPreemptiveScheduler, PreemptiveScheduler, Metrics
   io/         CsvHandler — đọc/ghi CSV
-  ui/         MainWindow, GanttChart (Qt)
+  ui/         MainWindow, GanttChart, ProcessTableModel (Qt)
   benchmark_main.cpp — runner đo hiệu năng (target benchmark_runner)
-tools/        generate_perf.cpp — sinh dữ liệu benchmark
+tools/        generate_perf.cpp, benchmark_np.cpp — sinh dữ liệu và đo NP
 samples/      sample.csv, sample_20.csv
 input/        sample.csv, sample_20.csv
 output/       5 CSV kết quả mẫu
-report/       non-preemptive-optimization.md — báo cáo benchmark NP
+report/       báo cáo cuối (report, full_project_report) + non-preemptive-optimization.md
 tests/
   unit/       csv, non-preemptive, preemptive, leader
   gui/        test GUI Qt (headless)
@@ -51,7 +51,7 @@ tests/
 docs/
   api.md, conventions.md, algorithms.md,
   csv-handler.md, NonPreemptive.md, Preemptive.md,
-  GUI.md, plan.md, test-cases/
+  GUI.md, plan.md, interactive_priority_scheduling.html, test-cases/
 ```
 
 Quy ước chung của nhóm: [docs/conventions.md](docs/conventions.md)
